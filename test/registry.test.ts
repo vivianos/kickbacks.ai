@@ -16,7 +16,7 @@ function codexTarget(): string {
   mkdirSync(dir, { recursive: true });
   const p = join(dir, "thinking-shimmer-x.js");
   writeFileSync(p,
-    "function v(e){};export{v as n,g as t};var q=(0,d.jsx);defaultMessage:`Thinking`",
+    "function g(e){};export{v as n,g as t};var q=(0,d.jsx);defaultMessage:`Thinking`",
     "utf8");
   return p;
 }

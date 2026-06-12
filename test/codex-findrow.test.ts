@@ -114,6 +114,19 @@ describe("S9 codex findRow — live shimmer only, never stale chip", () => {
     dom.window.close();
   });
 
+  it("paints overlay on a live shimmer row with transiently empty text",
+    async () => {
+    const { dom, doc, mc } = makeDom();
+    const live = makeLiveShimmer(doc);
+    live.textContent = "";
+    mc.appendChild(live);
+    bootAsset(dom);
+    await sleep(200);
+    const overlay = doc.querySelector('[data-vibe-ads="codex"]');
+    expect(overlay).toBeTruthy();
+    dom.window.close();
+  });
+
   it("never paints on a post-turn 'Thinking 1.2s' summary chip alone",
     async () => {
     const { dom, doc, mc } = makeDom();

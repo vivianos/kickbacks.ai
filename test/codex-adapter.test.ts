@@ -96,14 +96,14 @@ describe("CodexAdapter", () => {
       .length).toBe(1);
   });
 
-  it("applyPatch: one-time backup, single block at function v(e){, idempotent", () => {
+  it("applyPatch: one-time backup, single block at exported t function, idempotent", () => {
     const a = new CodexAdapter(target);
     expect(a.applyPatch(params).ok).toBe(true);
     const out1 = readFileSync(target, "utf8");
     expect(existsSync(target + ".vibe-ads-backup")).toBe(true);
     // Markers wrap the WHOLE arg= statement (OUTSIDE the wrapper) so a future
     // strip removes it entirely — no empty `e=()||e;` residue can remain.
-    expect(out1).toMatch(/function v\(e\)\{\/\* VIBE-ADS-START \*\/e=\(/);
+    expect(out1).toMatch(/function g\(e\)\{\/\* VIBE-ADS-START \*\/e=\(/);
     expect(out1).toMatch(/\)\|\|e;\/\* VIBE-ADS-END \*\/\s*let /);
     expect(out1).toContain(params.adText);
     expect((out1.match(/VIBE-ADS-START/g) || []).length).toBe(1);
@@ -120,7 +120,7 @@ describe("CodexAdapter", () => {
     // `e = <iife> || e` leaves Codex's component untouched). The arg is still
     // wrapped by the adapter; no JSX runtime is injected (DOM-only overlay).
     expect(out).toMatch(
-      /function v\(e\)\{\/\* VIBE-ADS-START \*\/e=\(.*\)\|\|e;\/\* VIBE-ADS-END \*\//s);
+      /function g\(e\)\{\/\* VIBE-ADS-START \*\/e=\(.*\)\|\|e;\/\* VIBE-ADS-END \*\//s);
     expect(out).toContain("data-vibe-ads"); // overlay element marker present
     expect(out).not.toContain("__VIBE_ADS_");
   });

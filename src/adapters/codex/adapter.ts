@@ -134,13 +134,13 @@ export class CodexAdapter implements TargetAdapter {
     } catch { /* best-effort */ }
   }
 
-  /** The ThinkingShimmer entry: the identifier re-exported `as n`, plus its
+  /** The ThinkingShimmer entry: the identifier re-exported `as t`, plus its
    *  `function NAME(ARG){` site (insertion point is just past the `{`). */
   private locateEntry(src: string):
     { name: string; arg: string; at: number } | null {
     const ex = EXPORT_RE.exec(src);
     if (!ex) return null;
-    const m = /([A-Za-z0-9_$]+)\s+as\s+n\b/.exec(ex[1]);
+    const m = /([A-Za-z0-9_$]+)\s+as\s+t\b/.exec(ex[1]);
     if (!m) return null;
     const sig = new RegExp(
       "function\\s+" + m[1] + "\\s*\\(\\s*([A-Za-z0-9_$]+)\\s*\\)\\s*\\{"

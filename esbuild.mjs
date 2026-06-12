@@ -24,18 +24,22 @@ function readDotenv(path) {
   return out;
 }
 const isTrue = (v) => v === "true" || v === "1" || v === "yes" || v === "on";
+const envOrDotenv = (key, fallback = "") =>
+  process.env[key] ?? ROOT_ENV[key] ?? fallback;
 
 // extension/ sits one level below the repo root.
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT_ENV = readDotenv(resolve(HERE, "..", ".env"));
 const BUILD_FLAGS = {
-  developer: isTrue(ROOT_ENV.KICKBACKS_DEVELOPER ?? "false"),
-  adminUrl: ROOT_ENV.KICKBACKS_ADMIN_URL ?? "",
-  siteUrl: ROOT_ENV.KICKBACKS_SITE_URL ?? "",
-  verbose: isTrue(ROOT_ENV.KICKBACKS_VERBOSE ?? "false"),
-  codex: isTrue(ROOT_ENV.KICKBACKS_CODEX ?? "false"),
-  testHooks: isTrue(ROOT_ENV.KICKBACKS_TEST_HOOKS ?? "false"),
-  manifestPubkeyPem: ROOT_ENV.KICKBACKS_MANIFEST_PUBKEY_PEM
+  developer: isTrue(envOrDotenv("KICKBACKS_DEVELOPER", "false")),
+  adminUrl: envOrDotenv("KICKBACKS_ADMIN_URL"),
+  siteUrl: envOrDotenv("KICKBACKS_SITE_URL"),
+  verbose: isTrue(envOrDotenv("KICKBACKS_VERBOSE", "false")),
+  codex: isTrue(envOrDotenv("KICKBACKS_CODEX", "false")),
+  testHooks: isTrue(envOrDotenv("KICKBACKS_TEST_HOOKS", "false")),
+  manifestPubkeyPem: process.env.KICKBACKS_MANIFEST_PUBKEY_PEM
+    ?? process.env.VIBE_ADS_MANIFEST_PUBKEY_PEM
+    ?? ROOT_ENV.KICKBACKS_MANIFEST_PUBKEY_PEM
     ?? ROOT_ENV.VIBE_ADS_MANIFEST_PUBKEY_PEM
     ?? "",
 };

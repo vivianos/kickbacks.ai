@@ -252,32 +252,14 @@
         'white-space:nowrap">' + left + right + "</span>";
     }
 
-    // Locate Codex's thinking-shimmer line READ-ONLY. The entry component `v`
-    // renders its text span with the stable class combo
-    // `text-size-chat … select-none truncate` (from the chunk:
-    // o=s("text-size-chat leading-[1.5] select-none truncate", className)).
-    // Require ALL THREE tokens so nothing else in the chat ever matches —
-    // and since we only READ its rect (never mutate it) a mis-match is at
-    // worst a cosmetic mispaint, never a prime-directive violation.
-    //
-    // ALSO require `loading-shimmer` (the live sweep marker) and a non-zero
-    // bounding rect. Codex 26.x keeps the post-turn "Thinking 1.2s" summary
-    // chip in the chat history with the SAME `text-size-chat truncate
-    // select-none` class combo and textContent "Thinking 1.2s", but as a
-    // display:none / hidden element — it does NOT carry `loading-shimmer-*`.
-    // Without the extra anchors the old predicate matched the static history
-    // chip and `isThinkingRow()` returned true forever — overlay never
-    // released at idle (row 03 regression) and stuck to turn 1 on multi-
-    // turn prompts (row 08, "glued to turn 1").
+    // Locate Codex's live thinking-shimmer line READ-ONLY. Current Codex
+    // builds mark the active row with `loading-shimmer-*`; older
+    // text-size-chat/truncate/select-none gates are no longer stable.
     function findRow() {
-      var els = document.querySelectorAll(
-        '[class*="text-size-chat"][class*="truncate"]');
+      var els = document.querySelectorAll('[class*="loading-shimmer"]');
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
         if (el.nodeType !== 1) continue;
-        var c = " " + (el.className || "") + " ";
-        if (c.indexOf("select-none") === -1) continue;
-        if (c.indexOf("loading-shimmer") === -1) continue;
         var r = el.getBoundingClientRect && el.getBoundingClientRect();
         if (!r || (!r.width && !r.height)) continue;
         // Honour visibility / opacity. Codex 26.x keeps the live shimmer
@@ -298,32 +280,11 @@
       }
       return null;
     }
-    // §4.4 gate, DOM-driven: show ONLY when the row is Codex's GENERIC
-    // "Thinking" placeholder. A real tool/approval/reasoning status renders
-    // different text (e.g. "Reading …", "Running …") → we yield (no overlay).
-    //
-    // Codex 26.x renders the shimmer as TWO stacked spans (base + sweep
-    // highlight overlay) so textContent concatenates to "ThinkingThinking".
-    // The previous /^thinking\b/i predicate failed against that string
-    // because `\b` requires a non-word char after "thinking" and the next
-    // char (`T`) is a word char — that was the regression causing rows
-    // 02 / 08 / 09 sawAd:false. Drop the word-boundary and rely on the
-    // length cap + the class-trio anchor in findRow().
+    // The live loading-shimmer marker plus rect/visibility checks identify
+    // the active Codex shimmer row. Current builds can render dynamic or
+    // transiently empty text, so textContent is no longer a reliable gate.
     function isThinkingRow(el) {
-      if (!el) return false;
-      var t = (el.textContent || "").trim();
-      // Empty was previously treated as "shimmer mounted, text incoming"
-      // but it's ALSO the post-completion state where Codex unmounts
-      // the text but leaves the wrapper span. That ambiguity made the
-      // ad linger past streaming (row 03 idle-release regression).
-      // Require an explicit "thinking" prefix; the transient empty
-      // window is brief enough that the GRACE_MS=1500 idle timer
-      // handles re-paint on subsequent turns without leaking idle paint.
-      if (!t) return false;
-      // accept "Thinking", "ThinkingThinking" (duplicated-span case),
-      // "Thinking…", "Thinking 1.2s" — all start with "thinking".
-      var lc = t.toLowerCase();
-      return lc.length <= 32 && lc.indexOf("thinking") === 0;
+      return !!el;
     }
     function surfaceBg(el) {
       // The overlay sits on top of the "Thinking" row, so a transparent
